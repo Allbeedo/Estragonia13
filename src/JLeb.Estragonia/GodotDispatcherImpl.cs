@@ -46,11 +46,15 @@ internal sealed class GodotDispatcherImpl : IDispatcherImpl {
 		_timer.Change(interval, Timeout.Infinite);
 	}
 
-	private void OnTimerTick(object? state)
-		=> GdDispatcher.SynchronizationContext.Post(_invokeTimer, null);
+	private void OnTimerTick(object? state) {
+		DispatcherActivity.Ticked();
+		GdDispatcher.SynchronizationContext.Post(_invokeTimer, null);
+	}
 
-	public void Signal()
-		=> GdDispatcher.SynchronizationContext.Post(_invokeSignaled, this);
+	public void Signal() {
+		DispatcherActivity.Posted();
+		GdDispatcher.SynchronizationContext.Post(_invokeSignaled, this);
+	}
 
 	private void InvokeSignaled(object? state)
 		=> Signaled?.Invoke();
