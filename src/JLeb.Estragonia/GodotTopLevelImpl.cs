@@ -263,6 +263,45 @@ public sealed class GodotTopLevelImpl : ITopLevelImpl {
 		return args.Handled;
 	}
 
+	/// <summary>A two-finger trackpad scroll (Godot's pan gesture) as Avalonia's mouse wheel; see <see cref="TrackpadGestures"/>.</summary>
+	public bool OnPanGesture(InputEventPanGesture inputEvent, ulong timestamp) {
+		if (_inputRoot is null || Input is not { } input)
+			return false;
+
+		var args = TrackpadGestures.Wheel(
+			GodotDevices.GetMouse(_lastMouseDeviceId),
+			timestamp,
+			_inputRoot,
+			inputEvent.Position.ToAvaloniaPoint() / RenderScaling,
+			inputEvent.Delta.X,
+			inputEvent.Delta.Y,
+			inputEvent.GetRawInputModifiers()
+		);
+
+		input(args);
+
+		return args.Handled;
+	}
+
+	/// <summary>A trackpad pinch (Godot's magnify gesture) as Avalonia's magnify gesture; see <see cref="TrackpadGestures"/>.</summary>
+	public bool OnMagnifyGesture(InputEventMagnifyGesture inputEvent, ulong timestamp) {
+		if (_inputRoot is null || Input is not { } input)
+			return false;
+
+		var args = TrackpadGestures.Magnify(
+			GodotDevices.GetMouse(_lastMouseDeviceId),
+			timestamp,
+			_inputRoot,
+			inputEvent.Position.ToAvaloniaPoint() / RenderScaling,
+			inputEvent.Factor,
+			inputEvent.GetRawInputModifiers()
+		);
+
+		input(args);
+
+		return args.Handled;
+	}
+
 	public bool OnScreenTouch(InputEventScreenTouch inputEvent, ulong timestamp) {
 		if (_inputRoot is null || Input is not { } input)
 			return false;

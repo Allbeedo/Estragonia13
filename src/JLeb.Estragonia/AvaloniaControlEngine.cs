@@ -107,7 +107,7 @@ public sealed class AvaloniaControlEngine : IDisposable {
 	public bool CaptureEmptyHits { get; set; }
 
 	/// <summary>
-	/// When true (default), every pointer event (mouse button, mouse motion, touch, drag) that reaches this control is
+	/// When true (default), every pointer event (mouse button, mouse motion, touch, drag, trackpad pan and pinch) that reaches this control is
 	/// accepted, even when Avalonia did not handle it, so nothing behind the control sees it.
 	/// When false, only events Avalonia marked as handled are accepted; unhandled pointer input falls through to Godot
 	/// (other controls, then <c>_UnhandledInput</c>) — for hosts that keep Godot content visible under parts of the UI
@@ -205,7 +205,9 @@ public sealed class AvaloniaControlEngine : IDisposable {
 		var isPointer = @event is InputEventMouseButton
 			or InputEventMouseMotion
 			or InputEventScreenTouch
-			or InputEventScreenDrag;
+			or InputEventScreenDrag
+			or InputEventPanGesture
+			or InputEventMagnifyGesture;
 
 		if (handled || (AcceptUnhandledPointerEvents && isPointer)) {
 			_owner.AcceptEvent();
@@ -343,6 +345,8 @@ public sealed class AvaloniaControlEngine : IDisposable {
 			InputEventMouseButton mouseButton => impl.OnMouseButton(mouseButton, Time.GetTicksMsec()),
 			InputEventScreenTouch screenTouch => impl.OnScreenTouch(screenTouch, Time.GetTicksMsec()),
 			InputEventScreenDrag screenDrag => impl.OnScreenDrag(screenDrag, Time.GetTicksMsec()),
+			InputEventPanGesture pan => impl.OnPanGesture(pan, Time.GetTicksMsec()),
+			InputEventMagnifyGesture magnify => impl.OnMagnifyGesture(magnify, Time.GetTicksMsec()),
 			InputEventKey key => impl.OnKey(key, Time.GetTicksMsec()),
 			InputEventJoypadButton joypadButton => impl.OnJoypadButton(joypadButton, Time.GetTicksMsec()),
 			InputEventJoypadMotion joypadMotion => impl.OnJoypadMotion(joypadMotion, Time.GetTicksMsec()),

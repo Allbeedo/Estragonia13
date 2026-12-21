@@ -141,6 +141,13 @@ GetWindow()?.SetImeActive(true);
 - **关闭：** `GodotPen.Enabled = false`。
 - **示例：** HelloWorld 的 “Pen” 标签页显示指针类型、压力、倾斜；`ESTRAGONIA_PEN_DEMO=1` 时自动发送一笔模拟 Pencil 的输入（在 Linux 虚拟显示上验证过整条路径）。
 
+## 触控板手势（Trackpad gestures）
+
+- **双指滚动：** Godot 在 macOS 上把触控板（及 Magic Mouse）的滚动报告为 `InputEventPanGesture`，而不是滚轮。Estragonia 把它转成 Avalonia 的滚轮事件，换算与 Avalonia 自带的 macOS 后端相同（每 50 点为一格），所以列表滚动的距离与原生 Avalonia 窗口一致。
+- **双指捏合：** `InputEventMagnifyGesture` 转成 Avalonia 的触控板缩放手势（`InputElement.PointerTouchPadGestureMagnifyEvent`，Delta 为放大量）。
+- **未处理时：** 与其他指针事件相同——`AcceptUnhandledPointerEvents` 为 true（默认）时被控件吃掉；为 false 时 Avalonia 未处理的手势继续交给 Godot（例如 3D 视图的轨道相机）。
+- 换算见 `Input/TrackpadGestures.cs`，测试见 `TrackpadGesturesTests`。**尚未在 Mac 上运行。**
+
 ## 测试
 
 ```
