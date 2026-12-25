@@ -375,8 +375,8 @@ public sealed class GodotTopLevelImpl : ITopLevelImpl {
 				return true;
 		}
 
-		if (pressed && OS.IsKeycodeUnicode((long) keyCode)) {
-			var text = Char.ConvertFromUtf32((int) inputEvent.Unicode);
+		// Only a printable character is typed: Ctrl+S's control character goes on unhandled to the application's shortcut.
+		if (pressed && OS.IsKeycodeUnicode((long) keyCode) && KeyText.Of(inputEvent.Unicode) is { } text) {
 			var args = new RawTextInputEventArgs(GodotDevices.Keyboard, timestamp, _inputRoot, text);
 
 			input(args);
